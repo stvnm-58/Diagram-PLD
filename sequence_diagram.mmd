@@ -13,7 +13,7 @@ PlaylistService->>Database: Find Playlist
 
 alt Playlist not found
     Database-->>PlaylistService: null
-    PlaylistService-->>UI: Error "Playlist not found"
+    PlaylistService-->>UI: Error 404 "Playlist not found"
 
 else Playlist exists
 
@@ -21,7 +21,7 @@ else Playlist exists
 
     alt Song not found
         Database-->>PlaylistService: null
-        PlaylistService-->>UI: Error "Song not found"
+        PlaylistService-->>UI: Error 404 "Song not found"
 
     else Song exists
 
@@ -29,7 +29,7 @@ else Playlist exists
 
         alt Song already exists
             Database-->>PlaylistService: true
-            PlaylistService-->>UI: Error "Song already in playlist"
+            PlaylistService-->>UI: Error 409 "Song already in playlist"
 
         else Song not present
 
@@ -37,11 +37,11 @@ else Playlist exists
 
             alt Database error
                 Database-->>PlaylistService: Insert failed
-                PlaylistService-->>UI: Error "Unable to save"
+                PlaylistService-->>UI: Error 500 "Unable to save"
 
             else Success
                 Database-->>PlaylistService: OK
-                PlaylistService-->>UI: Song added successfully
+                PlaylistService-->>UI: 200 "Song added successfully"
             end
         end
     end
