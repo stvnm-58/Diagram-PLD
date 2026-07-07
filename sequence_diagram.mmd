@@ -1,0 +1,48 @@
+sequenceDiagram
+
+actor User
+participant UI
+participant PlaylistService
+participant Database
+
+User->>UI: Select playlist
+User->>UI: Select song
+UI->>PlaylistService: addSong(playlistId, songId)
+
+PlaylistService->>Database: Find Playlist
+
+alt Playlist not found
+    Database-->>PlaylistService: null
+    PlaylistService-->>UI: Error "Playlist not found"
+
+else Playlist exists
+
+    PlaylistService->>Database: Find Song
+
+    alt Song not found
+        Database-->>PlaylistService: null
+        PlaylistService-->>UI: Error "Song not found"
+
+    else Song exists
+
+        PlaylistService->>Database: Check if song already in playlist
+
+        alt Song already exists
+            Database-->>PlaylistService: true
+            PlaylistService-->>UI: Error "Song already in playlist"
+
+        else Song not present
+
+            PlaylistService->>Database: Insert Playlist_Song
+
+            alt Database error
+                Database-->>PlaylistService: Insert failed
+                PlaylistService-->>UI: Error "Unable to save"
+
+            else Success
+                Database-->>PlaylistService: OK
+                PlaylistService-->>UI: Song added successfully
+            end
+        end
+    end
+end

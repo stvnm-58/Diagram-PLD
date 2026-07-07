@@ -1,0 +1,45 @@
+classDiagram
+
+class User{
+    +id
+    +username
+    +createPlaylist()
+    +followArtist()
+    +addAlbumToLibrary()
+}
+
+class Artist{
+    +id
+    +name
+}
+
+class Album{
+    +id
+    +title
+}
+
+class Song{
+    +id
+    +title
+    +duration
+}
+
+class Playlist{
+    +id
+    +name
+    +addSong()
+    +removeSong()
+}
+
+class Library{
+    +addAlbum()
+}
+
+User "1" --> "*" Playlist : owns
+User "1" --> "1" Library : has
+User "*" --> "*" Artist : follows
+
+Artist "1" --> "*" Album : creates
+Album "1" --> "*" Song : contains
+
+Playlist "*" --> "*" Song : contains
