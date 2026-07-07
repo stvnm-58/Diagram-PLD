@@ -1,0 +1,38 @@
+sequenceDiagram
+
+actor User
+participant UI
+participant ArtistService
+participant Database
+
+User->>UI: Select artist
+UI->>ArtistService: followArtist(userId, artistId)
+
+ArtistService->>Database: Find Artist
+
+alt Artist not found
+    Database-->>ArtistService: null
+    ArtistService-->>UI: Error 404 "Artist not found"
+
+else Artist exists
+
+    ArtistService->>Database: Check if user already follows artist
+
+    alt Already following
+        Database-->>ArtistService: true
+        ArtistService-->>UI: Error 409 "Already following this artist"
+
+    else Not following yet
+
+        ArtistService->>Database: Insert Follow (userId, artistId)
+
+        alt Database error
+            Database-->>ArtistService: Insert failed
+            ArtistService-->>UI: Error 500 "Unable to save"
+
+        else Success
+            Database-->>ArtistService: OK
+            ArtistService-->>UI: 200 "Artist followed successfully"
+        end
+    end
+end
